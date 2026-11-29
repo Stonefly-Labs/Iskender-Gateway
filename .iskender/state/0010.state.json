@@ -2,7 +2,7 @@
   "stateVersion": 1,
   "specId": "0010",
   "currentStage": "implement",
-  "stageStatus": "in_progress",
+  "stageStatus": "complete",
   "enteredAt": "2026-11-29T22:10:49Z",
   "runnerId": "Christophers-MacBook-Pro.local:christopherhouse:2026-11-29T22:10:42Z",
   "sourceHashes": {
@@ -41,9 +41,11 @@
     "src/Iskender.Domain/Identity",
     "src/Iskender.Domain/Telemetry",
     "src/Iskender.Gateway.Host/DataPlaneDefinition.cs",
+    "src/Iskender.Infrastructure.Container/ContainerCommand.cs",
     "src/Iskender.Infrastructure.Container/ContainerEntryPoint.cs",
     "src/Iskender.Infrastructure.Container/ContainerSettings.cs",
     "src/Iskender.Infrastructure.Container/ContainerTrafficListener.cs",
+    "src/Iskender.Infrastructure.Container/Telemetry/ContainerTelemetry.cs",
     "src/Iskender.Infrastructure.Container/TrafficTransport.cs",
     "src/Iskender.Infrastructure.PostgreSql/Audit",
     "src/Iskender.Infrastructure.PostgreSql/Identity",
@@ -56,12 +58,13 @@
     "tests/Iskender.Container.Tests/LocalEnvironment/ScriptContractTests.cs",
     "tests/Iskender.Container.Tests/Security/AnonymousEndpointImageTests.cs",
     "tests/Iskender.Container.Tests/Security/anonymous-endpoints.json",
+    "tests/Iskender.Container.Tests/Telemetry/CommandTelemetryTests.cs",
     "tests/Iskender.Container.Tests/Transport/TransportModeTests.cs",
     "tests/Iskender.Identity.Tests"
   ],
   "lastConfirmedTask": "T084",
   "gitEvidence": {
-    "commit": "7a390d7ab24700cd4705b30d7f31511bed072861",
+    "commit": "1a59485c956a218c9ef813516e2de4c866e3ce6f",
     "ref": "feature/0010-system-operator-bootstrap-security-baseline"
   },
   "budgets": {
@@ -163,6 +166,18 @@
             "timestamp": "2026-11-29T21:36:01Z"
           }
         ]
+      },
+      "0010/full-gate/implement+AssertSingleFailure+Work.Tests.Telemetry.WorkLogTests+dispatch-activity-captured-twice": {
+        "meaningfulFailures": 0,
+        "attempts": [
+          {
+            "command": "dotnet test tests/Iskender.Work.Tests --no-build (alone, outside the full parallel suite), and -- --filter-class *WorkLogTests three times",
+            "expectedObservation": "WorkLogTests passes, showing the full-suite failure was a second work.dispatch activity captured from a concurrent test in an untouched ISK-0009 path",
+            "result": "passed: 275 of 275, and 25 of 25 three times",
+            "classification": "meaningful",
+            "timestamp": "2026-11-29T22:44:33Z"
+          }
+        ]
       }
     },
     "resetJustifications": []
@@ -170,5 +185,5 @@
   "partialFailureDiagnostics": null,
   "convergeLedgerRef": ".iskender/state/0010.converge.json",
   "approvalLedgerRef": ".iskender/state/approvals.json",
-  "updatedAt": "2026-11-29T22:25:13Z"
+  "updatedAt": "2026-11-29T22:44:33Z"
 }
