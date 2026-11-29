@@ -20,7 +20,8 @@ namespace Iskender.Identity.Tests.Gate;
 /// spec Edge Cases): a host whose store is unreachable answers <c>503</c> <c>operator.state_unavailable</c> and its handler
 /// never runs; a replica that has read <c>initialized</c> keeps passing the gate when the store later fails; a replica
 /// that read <c>uninitialized</c> reads again on the next request; and a request that arrives while a composition start-up
-/// still runs answers <c>503</c> on every admin route, the redemptions included, even with the store reachable (CONV-0010-023).
+/// still runs answers <c>503</c> on every admin route, the redemptions included, even with the store reachable (CONV-0010-023),
+/// except a redemption refused before any store read, which keeps its <c>429</c> or uniform <c>403</c> (CONV-0010-026).
 /// </summary>
 public class UnreadableStateTests(OperatorFixture operators) : IClassFixture<OperatorFixture>, IAsyncLifetime
 {
@@ -157,6 +158,43 @@ public class UnreadableStateTests(OperatorFixture operators) : IClassFixture<Ope
         await start;
         using var started = await host.Client.SendAsync(Authenticated(HttpMethod.Get, "/admin/v1/installation", principal.Value), Token);
         Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+    }
+
+    // FR-019: "A redemption refused before any store read, by the attempt limit or the body and token checks of FR-012,
+    // keeps its 429 or uniform 403 answer." During start, a malformed redemption takes the only attempt permit and answers
+    // 403, and the next answers 429; neither answers 503 or logs event 9008 (T086, CONV-0010-026).
+    [Fact]
+    public async Task ARedemptionRefusedBeforeAnyStoreReadKeepsIts403Or429DuringStart()
+    {
+        operators.RequirePostgreSql();
+        var startup = new BlockingStartup();
+        await using var host = await operators.HostAsync(new OperatorHostOptions
+        {
+            Start = false,
+            OperatorFields = "\"bootstrap\":{\"attemptsPerMinute\":1}",
+            Services = services =>
+            {
+                services.Configure<HostOptions>(options => options.ServicesStartConcurrently = true);
+                CompositionServices.AddModule(services, new CompositionModule(BlockingStartup.Module, [], []));
+                services.AddSingleton<ICompositionStartup>(startup);
+            },
+        });
+        var start = host.Host.StartAsync(Token);
+        await startup.Entered.WaitAsync(Token);
+        Assert.Equal(CompositionPhase.Starting, host.Services.GetRequiredService<CompositionStatus>().Phase);
+
+        using var malformed = await host.Client.SendAsync(
+            new HttpRequestMessage(HttpMethod.Post, "/admin/v1/bootstrap") { Content = new StringContent("{\"token\":42}", Encoding.UTF8, "application/json") },
+            Token);
+        await AdminRouteTests.AssertErrorAsync(malformed, HttpStatusCode.Forbidden, ErrorCodes.OperatorRedemptionFailed);
+
+        using var limited = await host.Client.SendAsync(Redemption("/admin/v1/recovery"), Token);
+        await AdminRouteTests.AssertErrorAsync(limited, HttpStatusCode.TooManyRequests, ErrorCodes.OperatorRedemptionLimited);
+
+        Assert.Empty(host.Host.Logs.ById(9008));
+        Assert.False(start.IsCompleted);
+        startup.Release.SetResult();
+        await start;
     }
 
     private static HttpRequestMessage Authenticated(HttpMethod method, string path, string principal)

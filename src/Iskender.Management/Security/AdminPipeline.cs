@@ -19,9 +19,11 @@ namespace Iskender.Management.Security;
 /// principal is resolved. An anonymous endpoint other than the redemptions, such as one an embedder adds, runs the gate
 /// only. The two redemption routes, and nothing else, skip the gate and run <see cref="RedeemAsync"/> as their handler:
 /// the shared attempt limit, the body check, the token's parse, then the store's unit, the cheapest refusal first. Until
-/// every composition start-up has finished, every endpoint in the group, both redemptions included, answers <c>503</c>
+/// every composition start-up has finished, every endpoint in the group answers <c>503</c>
 /// <c>operator.state_unavailable</c> before any of these steps, because the listener binds while the start-ups run and
-/// the state is not yet readable (spec Edge Cases; CONV-0010-023). A container singleton, which keeps an <c>initialized</c> answer once read, because the state never moves back, and never
+/// the state is not yet readable (spec Edge Cases; CONV-0010-023). A redemption runs that check after its attempt limit
+/// and its body and token checks, just before the store's unit, so a redemption refused before any store read keeps its
+/// <c>429</c> or uniform <c>403</c> (FR-019; CONV-0010-026). A container singleton, which keeps an <c>initialized</c> answer once read, because the state never moves back, and never
 /// keeps another. Owned by ISK-0010.
 /// </summary>
 internal sealed class AdminPipeline(
@@ -58,7 +60,7 @@ internal sealed class AdminPipeline(
     public async Task<bool> AdmitAsync(HttpContext http, OperatorGroupEndpoint endpoint)
     {
         http.Items[CorrelationItem] = RequestCorrelationId.New();
-        if (composition.Phase != CompositionPhase.Started)
+        if (!endpoint.Redemption && composition.Phase != CompositionPhase.Started)
         {
             return await RefuseUntilStartedAsync(http, endpoint).ConfigureAwait(false);
         }
@@ -110,6 +112,17 @@ internal sealed class AdminPipeline(
         if (!OperatorTokenText.TryParse(text, out var token))
         {
             await FailAsync(http, activity, purpose, RedemptionFailureReason.Malformed).ConfigureAwait(false);
+            return;
+        }
+
+        // A redemption refused before any store read keeps its 429 or uniform 403 during start (FR-019); one that would
+        // reach the store answers as an unreadable state does until every start-up has finished (CONV-0010-026).
+        if (composition.Phase != CompositionPhase.Started)
+        {
+            log.StoreUnavailable(route, ErrorCodes.OperatorStateUnavailable);
+            telemetry.RecordDenial(route, OperatorDenials.Unavailable);
+            OperatorTelemetry.End(activity, OperatorTelemetry.Failed, OperatorDenials.Unavailable);
+            await WriteErrorAsync(http, StatusCodes.Status503ServiceUnavailable, ErrorCodes.OperatorStateUnavailable).ConfigureAwait(false);
             return;
         }
 
@@ -293,12 +306,13 @@ internal sealed class AdminPipeline(
         return status;
     }
 
-    // A request before the composition start-ups have finished, or after they have stopped, reads no state: the endpoint,
-    // a redemption included, answers as an unreadable state does (spec Edge Cases, FR-019; CONV-0010-023).
+    // A request before the composition start-ups have finished, or after they have stopped, reads no state: the endpoint
+    // answers as an unreadable state does (spec Edge Cases, FR-019; CONV-0010-023). A redemption makes the same check in
+    // RedeemAsync, after the refusals that read no store (CONV-0010-026).
     private async Task<bool> RefuseUntilStartedAsync(HttpContext http, OperatorGroupEndpoint endpoint)
     {
         log.StoreUnavailable(endpoint.Route, ErrorCodes.OperatorStateUnavailable);
-        var activity = endpoint.Redemption ? null : OperatorTelemetry.StartAuthorize(endpoint.Route);
+        var activity = OperatorTelemetry.StartAuthorize(endpoint.Route);
         return await DenyAsync(http, activity, endpoint.Route, StatusCodes.Status503ServiceUnavailable, ErrorCodes.OperatorStateUnavailable, OperatorDenials.Unavailable).ConfigureAwait(false);
     }
 
