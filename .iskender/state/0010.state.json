@@ -59,9 +59,9 @@
     "tests/Iskender.Container.Tests/Transport/TransportModeTests.cs",
     "tests/Iskender.Identity.Tests"
   ],
-  "lastConfirmedTask": "T082",
+  "lastConfirmedTask": "T085",
   "gitEvidence": {
-    "commit": "e07424ef1f4c4b7a591ed18f74c0edfe1851633c",
+    "commit": "64a47ade6ae56eae12881e0fb34c5c5d46efe444",
     "ref": "feature/0010-system-operator-bootstrap-security-baseline"
   },
   "budgets": {
@@ -170,5 +170,5 @@
   "partialFailureDiagnostics": null,
   "convergeLedgerRef": ".iskender/state/0010.converge.json",
   "approvalLedgerRef": ".iskender/state/approvals.json",
-  "updatedAt": "2026-11-29T22:10:49Z"
+  "updatedAt": "2026-11-29T22:11:29Z"
 }
