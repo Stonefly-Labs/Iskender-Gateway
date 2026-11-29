@@ -2,7 +2,7 @@
   "stateVersion": 1,
   "specId": "0010",
   "currentStage": "implement",
-  "stageStatus": "in_progress",
+  "stageStatus": "complete",
   "enteredAt": "2026-11-29T21:42:34Z",
   "runnerId": "Christophers-MacBook-Pro.local:christopherhouse:2026-11-29T21:42:24Z",
   "sourceHashes": {
@@ -19,6 +19,7 @@
     "local/compose.yaml",
     "local/config",
     "local/scripts/bootstrap.sh",
+    "local/scripts/reset.sh",
     "local/scripts/smoke.sh",
     "specs/0010-system-operator-bootstrap-security-baseline/checklists/concurrency.md",
     "specs/0010-system-operator-bootstrap-security-baseline/checklists/contracts.md",
@@ -55,11 +56,12 @@
     "tests/Iskender.Container.Tests/LocalEnvironment/ScriptContractTests.cs",
     "tests/Iskender.Container.Tests/Security/AnonymousEndpointImageTests.cs",
     "tests/Iskender.Container.Tests/Security/anonymous-endpoints.json",
+    "tests/Iskender.Container.Tests/Transport/TransportModeTests.cs",
     "tests/Iskender.Identity.Tests"
   ],
   "lastConfirmedTask": "T082",
   "gitEvidence": {
-    "commit": "ce1001db6a89e7964570a0823dd83b425d8e01c6",
+    "commit": "e07424ef1f4c4b7a591ed18f74c0edfe1851633c",
     "ref": "feature/0010-system-operator-bootstrap-security-baseline"
   },
   "budgets": {
@@ -168,5 +170,5 @@
   "partialFailureDiagnostics": null,
   "convergeLedgerRef": ".iskender/state/0010.converge.json",
   "approvalLedgerRef": ".iskender/state/approvals.json",
-  "updatedAt": "2026-11-29T21:45:44Z"
+  "updatedAt": "2026-11-29T21:58:51Z"
 }
