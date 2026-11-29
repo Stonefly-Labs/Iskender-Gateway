@@ -14,7 +14,7 @@ A change to a rule here is made by a later spec's revision of this contract, whi
 
 | Version | Spec | Change | Approval | Owner |
 |---|---|---|---|---|
-| 1 | ISK-0010 | First version | ISK-0010's PR, maintainer decisions in `specify`, `clarify`, and `plan` on 2026-11-21 | Security owner |
+| 1 | ISK-0010 | First version, with the start-up step of Admin routes rule 5 and the `503` during start of Redemption rule 8 | ISK-0010's PR, maintainer decisions in `specify`, `clarify`, and `plan` on 2026-11-21, and the start-up step by the maintainer decision in `implement` on 2026-11-29 | Security owner |
 
 The ports are in the embeddable `Iskender.Domain` and `Iskender.Management`, so the ISK-0002 compatibility harness does not version them. This contract's version is the commitment to later specs. The error codes and the `principal` resource type are in `Iskender.Core.Contracts` and are versioned by the harness.
 
@@ -72,7 +72,7 @@ No local account, password, session, cookie, external OIDC login, organization o
 5. **Success** answers `200` as `application/json` with `Cache-Control: no-store` and exactly `{"principalId":"<principal ID>","enrollmentCode":"<code>"}`.
 6. **Recovery** creates a new operator principal with the `system_operator` grant. It never reads, changes, or removes another principal, grant, or sign-in method.
 7. **Purpose**: a token presented at the other purpose's route fails with `wrong_purpose`, whatever the installation state, because neither redemption is behind the uninitialized gate.
-8. An unknown commit outcome answers `503` with `operator.state_unavailable`, and is never retried. If the installation is then `initialized`, a new redemption fails. Otherwise the operator issues a new token.
+8. An unknown commit outcome answers `503` with `operator.state_unavailable`, and is never retried. If the installation is then `initialized`, a new redemption fails. Otherwise the operator issues a new token. A `503` while the control plane's start-ups still run (Admin routes rule 5) read no store and changed nothing, so the operator waits until readiness `lifecycle` is `started` and redeems the same token again, rather than issuing a new one.
 
 ## Principals and grants
 
@@ -113,10 +113,11 @@ No local account, password, session, cookie, external OIDC login, organization o
    |---|---|---|
    | Attempt limit | | Beyond `operator.bootstrap.attemptsPerMinute` attempts per control-plane host per minute, across both routes: `429` `operator.redemption_limited`, with no database read |
    | Body | | Not `application/json`, over 4 KiB, or not exactly `{"token":"<string>"}`: the uniform failure, with no database read and no audit record |
+   | Start-up | Until every composition start-up has finished: `503` `operator.state_unavailable`, event 9008, with no database read | In the handler, after its token check and before any database read (below), so a redemption refused by the steps above keeps its `429` or uniform failure (FR-019) |
    | Uninitialized gate | `uninitialized`: `403` `operator.uninitialized`. Unreadable: `503` `operator.state_unavailable` | None |
    | Principal | None resolved, or no resolver composed: `401` `identity.unauthenticated`. The resolver throws: `503` `operator.authorization_unavailable` | None |
    | Authorization | No grant for the action: `403` `identity.auth_denied`. Grants unreadable: `503` `operator.authorization_unavailable` | None |
-   | Handler | Runs | A malformed token: the uniform failure, with no read. Otherwise Redemption rule 1. A persistence failure: `503` `operator.state_unavailable` |
+   | Handler | Runs | A malformed token: the uniform failure, with no read. Then, until every composition start-up has finished, `503` `operator.state_unavailable`, event 9008, with no read. Otherwise Redemption rule 1. A persistence failure: `503` `operator.state_unavailable` |
 
 6. **The gate runs before any principal is resolved**, so no credential, valid, forged, or stolen, changes the uninitialized answer, and a route added by a later spec inherits it with no code of its own Only the group's own bootstrap and recovery redemptions skip it: any other endpoint in the group, an anonymous one an embedder or a later spec adds included, answers `403` `operator.uninitialized` until the installation is initialized, and then the anonymous one runs with no principal step (CONV-0010-021).
 7. Every failure body is the ISK-0002 `error-envelope` with the request's correlation ID.
