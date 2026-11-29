@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Iskender.Container.Tests.Fixture;
 
 namespace Iskender.Container.Tests.Security;
@@ -31,9 +32,12 @@ public class AnonymousEndpointImageTests(ImageBuild build)
         var inventory = await AnonymousEndpointInventoryTests.InventoryAsync();
         await using var project = await ComposeProject.CreateAsync(await build.GetAsync());
         await project.UpAsync([.. Services.Values]);
+        // Liveness answers once the listeners bind, but the admin routes answer 503 until the start-ups finish, so each
+        // process is probed only once its readiness lifecycle reason has left starting, as WhenStartedAsync and smoke.sh
+        // wait (CONV-0010-028).
         foreach (var service in Services.Values)
         {
-            await project.WhenAsync(service, "/health/live", (status, _) => status == HttpStatusCode.OK, Settle);
+            await project.WhenAsync(service, "/health/ready", (_, body) => Lifecycle(body) is { } reason && reason != "starting", Settle);
         }
 
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
@@ -48,6 +52,20 @@ public class AnonymousEndpointImageTests(ImageBuild build)
         }
 
         Assert.Equal(inventory.Select(row => $"{row.Entry} {Status(row)} ok"), answers);
+    }
+
+    // The lifecycle check's reason in a readiness body, or null when the body is not one.
+    private static string? Lifecycle(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            return ContainerTestHost.Reason(document.RootElement, "lifecycle");
+        }
+        catch (Exception failure) when (failure is JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     // The catch-all is probed with a path no route serves, and a redemption with a well-formed body holding a token
