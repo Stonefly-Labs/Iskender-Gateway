@@ -2,7 +2,7 @@
   "ledgerVersion": 1,
   "specId": "0010",
   "passNumber": 5,
-  "passComplete": false,
+  "passComplete": true,
   "findings": [
     {
       "id": "CONV-0010-001",
@@ -206,7 +206,7 @@
       "id": "CONV-0010-023",
       "severity": "Medium",
       "evidence": "spec Edge Cases (request during start answers 503), T022: ContainerEntryPoint.cs:307 ServicesStartConcurrently binds the traffic listener while start-ups run; AdminPipeline.cs:271-285 never checks the composition phase, so with a reachable store a request during start is served and a redemption can commit before a later exit 4; UnreadableStateTests.cs has no start-up case. Conflicts with container contract Listeners rule 6; maintainer decision needed. Gap type contradicts. T083.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 4,
       "severityHistory": [],
       "acceptance": null
@@ -215,7 +215,7 @@
       "id": "CONV-0010-024",
       "severity": "Medium",
       "evidence": "FR-037, FR-038, container Telemetry rule 1: tokens are issued only by the bootstrap command (BootstrapCommand.cs:89 RecordIssued), whose services ContainerCommand.cs:71-72 build without AddIskenderContainerTelemetry (only ContainerEntryPoint.cs:318, serving), so tokens.issued and tokens.superseded reach no exporter. Maintainer decision needed. Gap type partial. T084.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 4,
       "severityHistory": [],
       "acceptance": null
@@ -224,8 +224,53 @@
       "id": "CONV-0010-025",
       "severity": "Low",
       "evidence": "FR-041, research R18, persistence Migrations: docs/04-technology-stack-and-deployment.md:238 still says rolling back below ISK-0009 is --steps 2 reversing work and directory; with this release that reverses identity and audit. Gap type contradicts. T085.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 4,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-026",
+      "severity": "Medium",
+      "evidence": "FR-019, spec Edge Cases: AdminPipeline.cs:61-64 answers 503 during start before the attempt limit and body/token checks (RedeemAsync :93-108), so an over-limit or malformed redemption during start answers 503 instead of keeping its 429 or uniform 403. Gap type contradicts. T086.",
+      "status": "scheduled",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-027",
+      "severity": "Medium",
+      "evidence": "Spec Edge Cases, FR-041, container Listeners rule 6, operator-security Admin routes rule 5 and Redemption rule 8: T083's start-up refusal (commit 1d752c0) changed no contract or doc; container.md:154 and docs/04:92 say the listener serves the same way whether or not ready, the pipeline table has no start-up step, Redemption rule 8 says to re-issue after 503, hosting.md:295 and docs/04:189,199 omit it. Gap type partial. T087.",
+      "status": "scheduled",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-028",
+      "severity": "Low",
+      "evidence": "FR-020, research R19, Anonymous endpoint inventory rule 2: AnonymousEndpointImageTests.cs:34-37 waits only for /health/live before expecting 403 from the redemptions; since T083 a redemption before Started answers 503, so the test is timing-dependent. Gap type partial. T088.",
+      "status": "scheduled",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-029",
+      "severity": "Low",
+      "evidence": "FR-037, FR-041, container Telemetry rules 1-2: docs/04:199 does not say token-issue metrics come only from the one-shot bootstrap job, which needs its own OTEL_* variables. Gap type partial. T089.",
+      "status": "scheduled",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-030",
+      "severity": "Low",
+      "evidence": "Operator-security Admin routes rule 6: missing full stop at contracts/operator-security.md:121. Gap type partial. T090.",
+      "status": "scheduled",
+      "firstSeenPass": 5,
       "severityHistory": [],
       "acceptance": null
     }

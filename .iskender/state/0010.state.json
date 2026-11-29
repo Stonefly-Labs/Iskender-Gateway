@@ -1,8 +1,8 @@
 {
   "stateVersion": 1,
   "specId": "0010",
-  "currentStage": "converge",
-  "stageStatus": "in_progress",
+  "currentStage": "implement",
+  "stageStatus": "pending",
   "enteredAt": "2026-11-29T23:06:39Z",
   "runnerId": "Christophers-MacBook-Pro.local:christopherhouse:2026-11-29T23:06:31Z",
   "sourceHashes": {
@@ -185,5 +185,5 @@
   "partialFailureDiagnostics": null,
   "convergeLedgerRef": ".iskender/state/0010.converge.json",
   "approvalLedgerRef": ".iskender/state/approvals.json",
-  "updatedAt": "2026-11-29T23:06:39Z"
+  "updatedAt": "2026-11-29T23:12:49Z"
 }
