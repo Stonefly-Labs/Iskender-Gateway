@@ -1,7 +1,7 @@
 {
   "ledgerVersion": 1,
   "specId": "0010",
-  "passNumber": 2,
+  "passNumber": 3,
   "passComplete": true,
   "findings": [
     {
@@ -88,8 +88,8 @@
     {
       "id": "CONV-0010-010",
       "severity": "Low",
-      "evidence": "SC-009, US4.4, R19, FR-020: no binds-no-listener assertion for certificate failures; data-plane and worker readiness not compared byte for byte; no image probe of each listed endpoint (recovery); inventory counts only RouteEndpoints (AnonymousEndpointInventoryTests.cs:154). Gap type partial. T068.",
-      "status": "remediated",
+      "evidence": "SC-009, T068(a), FR-022a: TransportModeTests.cs:42-55 CertificateFailures covers missing certificate, missing key, malformed certificate, expired and mismatched only; encrypted key, unreadable certificate, not-yet-valid and malformed key never start a host to assert no listener binds (only TrafficTransportSettingsTests.cs:122-133, which starts none, or TlsListenerTests.cs:57 by exit code). Survived T068. Gap type partial. T080.",
+      "status": "scheduled",
       "firstSeenPass": 1,
       "severityHistory": [],
       "acceptance": null
@@ -143,7 +143,7 @@
       "id": "CONV-0010-016",
       "severity": "Low",
       "evidence": "Spec Edge Cases (certificate expiring while running), FR-041: the docs/04 runbook TLS paragraph (line 193) says only that rotation is a restart and an expired pair exits 2; it never says an expiring certificate keeps being served until restart or to rotate before expiry. Gap type partial. T079.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 2,
       "severityHistory": [],
       "acceptance": null
@@ -152,7 +152,7 @@
       "id": "CONV-0010-017",
       "severity": "Low",
       "evidence": "operator-security Diagnostics rule 2 and Known limits vs the T070 decision: contracts/operator-security.md:241 ('9006 ... once per minute per process'), :276 ('attempt limit of each process'), and OperatorLog.cs:12-13 still say per process, but OperatorLog and the limiter are one per service container. Gap type contradicts. T076.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 2,
       "severityHistory": [],
       "acceptance": null
@@ -160,7 +160,7 @@
     {
       "id": "CONV-0010-018",
       "severity": "Low",
-      "evidence": "US4.4, T068(b): ControlPlaneTrafficListenerTests.cs:104-105 compares readiness bodies using the test mirror Fixture/PlaneDefinitions, not the shipped DataPlaneDefinition/ControlPlaneDefinition, so a shipped readiness change fails no test. Gap type partial. T077.",
+      "evidence": "US4.4: ControlPlaneTrafficListenerTests.cs:91 still reads the serving control plane's now body from the test mirror Fixture/PlaneDefinitions, so a readiness change in the serving ControlPlaneDefinition fails no test; T077 moved only the data plane and worker. Survived T077. Gap type partial. T081.",
       "status": "scheduled",
       "firstSeenPass": 2,
       "severityHistory": [],
@@ -170,7 +170,7 @@
       "id": "CONV-0010-019",
       "severity": "Medium",
       "evidence": "FR-012, hosting Coexistence rule 1, Constitution VII: OperatorSecurityServiceCollectionExtensions.cs:40 registers AddSingleton<RateLimiter> on the embedding host's collection and :54 resolves the last RateLimiter registration, so a host's own RateLimiter silently replaces the redemption limit (or is replaced). Gap type contradicts. T075.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 2,
       "severityHistory": [],
       "acceptance": null
@@ -179,7 +179,7 @@
       "id": "CONV-0010-020",
       "severity": "Low",
       "evidence": "SC-003, US2.4, FR-010: BootstrapRedemptionTests.cs:75-118 compares whole failure bodies only for expired, superseded, wrong_secret, unknown, malformed; consumed, wrong_purpose, not_initialized (RecoveryTests.cs:99-100,118) and already_initialized (store-level only, RedemptionStoreTests.cs:91) are not body-compared. Gap type partial. T078.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 2,
       "severityHistory": [],
       "acceptance": null
@@ -188,8 +188,17 @@
       "id": "CONV-0010-021",
       "severity": "Medium",
       "evidence": "FR-018, operator-security Admin routes rules 5 and 6: AdminPipeline.cs:57 runs the uninitialized gate only for endpoints with an operator action, so any AllowAnonymousOperatorEndpoint endpoint (OperatorEndpointConventions.cs:34) an embedder or later spec adds answers on an uninitialized installation; FR-018 exempts only the bootstrap and recovery redemptions. Gap type contradicts. T074.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 2,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-022",
+      "severity": "Low",
+      "evidence": "local environment Test fixtures rule 4, Scripts reset.sh, FR-035: local/scripts/reset.sh:45 runs down with --profile migrate --profile probe only; with Docker Compose v5.5.0 a left-behind container of the bootstrap profile, and the project network, survive down --volumes --remove-orphans. Gap type partial. T082.",
+      "status": "scheduled",
+      "firstSeenPass": 3,
       "severityHistory": [],
       "acceptance": null
     }
