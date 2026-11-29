@@ -2,7 +2,7 @@
   "ledgerVersion": 1,
   "specId": "0010",
   "passNumber": 4,
-  "passComplete": false,
+  "passComplete": true,
   "findings": [
     {
       "id": "CONV-0010-001",
@@ -89,7 +89,7 @@
       "id": "CONV-0010-010",
       "severity": "Low",
       "evidence": "SC-009, T068(a), FR-022a: TransportModeTests.cs:42-55 CertificateFailures covers missing certificate, missing key, malformed certificate, expired and mismatched only; encrypted key, unreadable certificate, not-yet-valid and malformed key never start a host to assert no listener binds (only TrafficTransportSettingsTests.cs:122-133, which starts none, or TlsListenerTests.cs:57 by exit code). Survived T068. Gap type partial. T080.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 1,
       "severityHistory": [],
       "acceptance": null
@@ -161,7 +161,7 @@
       "id": "CONV-0010-018",
       "severity": "Low",
       "evidence": "US4.4: ControlPlaneTrafficListenerTests.cs:91 still reads the serving control plane's now body from the test mirror Fixture/PlaneDefinitions, so a readiness change in the serving ControlPlaneDefinition fails no test; T077 moved only the data plane and worker. Survived T077. Gap type partial. T081.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 2,
       "severityHistory": [],
       "acceptance": null
@@ -197,8 +197,35 @@
       "id": "CONV-0010-022",
       "severity": "Low",
       "evidence": "local environment Test fixtures rule 4, Scripts reset.sh, FR-035: local/scripts/reset.sh:45 runs down with --profile migrate --profile probe only; with Docker Compose v5.5.0 a left-behind container of the bootstrap profile, and the project network, survive down --volumes --remove-orphans. Gap type partial. T082.",
-      "status": "scheduled",
+      "status": "remediated",
       "firstSeenPass": 3,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-023",
+      "severity": "Medium",
+      "evidence": "spec Edge Cases (request during start answers 503), T022: ContainerEntryPoint.cs:307 ServicesStartConcurrently binds the traffic listener while start-ups run; AdminPipeline.cs:271-285 never checks the composition phase, so with a reachable store a request during start is served and a redemption can commit before a later exit 4; UnreadableStateTests.cs has no start-up case. Conflicts with container contract Listeners rule 6; maintainer decision needed. Gap type contradicts. T083.",
+      "status": "scheduled",
+      "firstSeenPass": 4,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-024",
+      "severity": "Medium",
+      "evidence": "FR-037, FR-038, container Telemetry rule 1: tokens are issued only by the bootstrap command (BootstrapCommand.cs:89 RecordIssued), whose services ContainerCommand.cs:71-72 build without AddIskenderContainerTelemetry (only ContainerEntryPoint.cs:318, serving), so tokens.issued and tokens.superseded reach no exporter. Maintainer decision needed. Gap type partial. T084.",
+      "status": "scheduled",
+      "firstSeenPass": 4,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-025",
+      "severity": "Low",
+      "evidence": "FR-041, research R18, persistence Migrations: docs/04-technology-stack-and-deployment.md:238 still says rolling back below ISK-0009 is --steps 2 reversing work and directory; with this release that reverses identity and audit. Gap type contradicts. T085.",
+      "status": "scheduled",
+      "firstSeenPass": 4,
       "severityHistory": [],
       "acceptance": null
     }
