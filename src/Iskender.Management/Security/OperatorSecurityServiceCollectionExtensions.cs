@@ -41,6 +41,7 @@ public static class OperatorSecurityServiceCollectionExtensions
         services.AddSingleton<OperatorTelemetry>();
         services.AddSingleton<OperatorRoutes>();
         services.AddSingleton(provider => new AdminPipeline(
+            provider.GetRequiredService<CompositionStatus>(),
             provider.GetRequiredService<IInstallationState>(),
             provider.GetRequiredService<IOperatorAuthorization>(),
             provider.GetRequiredService<IOperatorRedemption>(),

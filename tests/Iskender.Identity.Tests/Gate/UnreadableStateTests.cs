@@ -1,12 +1,17 @@
 using System.Net;
+using System.Text;
+using Iskender.Core.Contracts.Configuration;
 using Iskender.Core.Contracts.Errors;
 using Iskender.Domain.Identity;
+using Iskender.Domain.Ports;
+using Iskender.Domain.Registry.Composition;
 using Iskender.Identity.Tests.Fixture;
 using Iskender.Infrastructure.PostgreSql.Identity;
 using Iskender.Management.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Iskender.Identity.Tests.Gate;
 
@@ -14,7 +19,8 @@ namespace Iskender.Identity.Tests.Gate;
 /// An unreadable installation state (ISK-0010 T022, US1.2, FR-019, operator-security contract Installation state rule 4,
 /// spec Edge Cases): a host whose store is unreachable answers <c>503</c> <c>operator.state_unavailable</c> and its handler
 /// never runs; a replica that has read <c>initialized</c> keeps passing the gate when the store later fails; a replica
-/// that read <c>uninitialized</c> reads again on the next request.
+/// that read <c>uninitialized</c> reads again on the next request; and a request that arrives while a composition start-up
+/// still runs answers <c>503</c> on every admin route, the redemptions included, even with the store reachable (CONV-0010-023).
 /// </summary>
 public class UnreadableStateTests(OperatorFixture operators) : IClassFixture<OperatorFixture>, IAsyncLifetime
 {
@@ -97,11 +103,104 @@ public class UnreadableStateTests(OperatorFixture operators) : IClassFixture<Ope
         Assert.Equal(3, state.Reads);
     }
 
+    // The spec's edge case: "A request arrives at a replica during its start, before composition finishes: the gate cannot
+    // read the state and answers 503." The store is reachable and the installation initialized, so without the start-up
+    // check the installation route answers 200 and a redemption runs (T083, CONV-0010-023).
+    [Fact]
+    public async Task ARequestWhileAStartUpRunsAnswers503OnEveryAdminRouteThen200OnceStarted()
+    {
+        operators.RequirePostgreSql();
+        await operators.InitializeInstallationAsync();
+        var principal = await operators.PrincipalAsync();
+        var startup = new BlockingStartup();
+        var ran = 0;
+        await using var host = await operators.HostAsync(new OperatorHostOptions
+        {
+            Start = false,
+            Services = services =>
+            {
+                // As the container entry point does, so the server answers while the start-ups run.
+                services.Configure<HostOptions>(options => options.ServicesStartConcurrently = true);
+                CompositionServices.AddModule(services, new CompositionModule(BlockingStartup.Module, [], []));
+                services.AddSingleton<ICompositionStartup>(startup);
+            },
+            Map = app =>
+            {
+                var group = app.MapIskenderOperatorSecurity("/admin/v1");
+                group.MapGet("/added", (HttpContext _) => Interlocked.Increment(ref ran)).AllowAnonymousOperatorEndpoint("control-plane.traffic.public");
+            },
+        });
+        var start = host.Host.StartAsync(Token);
+        await startup.Entered.WaitAsync(Token);
+        Assert.Equal(CompositionPhase.Starting, host.Services.GetRequiredService<CompositionStatus>().Phase);
+
+        var requests = new Func<HttpRequestMessage>[]
+        {
+            () => Authenticated(HttpMethod.Get, "/admin/v1/installation", principal.Value),
+            () => new HttpRequestMessage(HttpMethod.Get, "/admin/v1/added"),
+            () => Redemption("/admin/v1/bootstrap"),
+            () => Redemption("/admin/v1/recovery"),
+        };
+        foreach (var request in requests)
+        {
+            using var response = await host.Client.SendAsync(request(), Token);
+
+            await AdminRouteTests.AssertErrorAsync(response, HttpStatusCode.ServiceUnavailable, ErrorCodes.OperatorStateUnavailable);
+        }
+
+        Assert.Equal(0, ran);
+        Assert.Equal(0, host.Resolver.Calls);
+        Assert.Equal(4, host.Host.Logs.ById(9008).Count);
+        Assert.False(start.IsCompleted);
+
+        startup.Release.SetResult();
+        await start;
+        using var started = await host.Client.SendAsync(Authenticated(HttpMethod.Get, "/admin/v1/installation", principal.Value), Token);
+        Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+    }
+
+    private static HttpRequestMessage Authenticated(HttpMethod method, string path, string principal)
+    {
+        var request = new HttpRequestMessage(method, path);
+        request.Headers.Add(TestOperatorPrincipalResolver.Header, principal);
+        return request;
+    }
+
+    private static HttpRequestMessage Redemption(string path) => new(HttpMethod.Post, path)
+    {
+        Content = new StringContent(
+            "{\"token\":\"" + new IssuedOperatorToken(OperatorTokenText.Generate(path.EndsWith("recovery", StringComparison.Ordinal) ? OperatorTokenPurpose.Recovery : OperatorTokenPurpose.Bootstrap), DateTimeOffset.UtcNow).Reveal() + "\"}",
+            Encoding.UTF8,
+            "application/json"),
+    };
+
     private static Task<HttpResponseMessage> GetAsync(OperatorHost host, string principal)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/admin/v1/installation");
         request.Headers.Add(TestOperatorPrincipalResolver.Header, principal);
         return host.Client.SendAsync(request, Token);
+    }
+
+    /// <summary>A composition start-up that holds the host's start until the test releases it.</summary>
+    private sealed class BlockingStartup : ICompositionStartup
+    {
+        public const string Module = "fixture-blocking";
+
+        private readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Entered => _entered.Task;
+
+        public string ModuleName => Module;
+
+        public async ValueTask StartAsync(ConfigurationSnapshot snapshot, CancellationToken cancellationToken)
+        {
+            _entered.TrySetResult();
+            await Release.Task.WaitAsync(cancellationToken);
+        }
+
+        public ValueTask StopAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
     }
 
     /// <summary>The real store, which can be switched to fail as an unreachable one does.</summary>

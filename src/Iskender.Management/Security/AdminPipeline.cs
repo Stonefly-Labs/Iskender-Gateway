@@ -4,6 +4,7 @@ using System.Text.Json;
 using Iskender.Core.Contracts.Context;
 using Iskender.Core.Contracts.Errors;
 using Iskender.Domain.Identity;
+using Iskender.Domain.Registry.Composition;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Net.Http.Headers;
@@ -17,11 +18,14 @@ namespace Iskender.Management.Security;
 /// <c>error-envelope</c>; a success runs the handler with <c>Cache-Control: no-store</c>. The gate runs before any
 /// principal is resolved. An anonymous endpoint other than the redemptions, such as one an embedder adds, runs the gate
 /// only. The two redemption routes, and nothing else, skip the gate and run <see cref="RedeemAsync"/> as their handler:
-/// the shared attempt limit, the body check, the token's parse, then the store's unit, the cheapest refusal first. A
-/// container singleton, which keeps an <c>initialized</c> answer once read, because the state never moves back, and never
+/// the shared attempt limit, the body check, the token's parse, then the store's unit, the cheapest refusal first. Until
+/// every composition start-up has finished, every endpoint in the group, both redemptions included, answers <c>503</c>
+/// <c>operator.state_unavailable</c> before any of these steps, because the listener binds while the start-ups run and
+/// the state is not yet readable (spec Edge Cases; CONV-0010-023). A container singleton, which keeps an <c>initialized</c> answer once read, because the state never moves back, and never
 /// keeps another. Owned by ISK-0010.
 /// </summary>
 internal sealed class AdminPipeline(
+    CompositionStatus composition,
     IInstallationState state,
     IOperatorAuthorization authorization,
     IOperatorRedemption redemption,
@@ -54,6 +58,11 @@ internal sealed class AdminPipeline(
     public async Task<bool> AdmitAsync(HttpContext http, OperatorGroupEndpoint endpoint)
     {
         http.Items[CorrelationItem] = RequestCorrelationId.New();
+        if (composition.Phase != CompositionPhase.Started)
+        {
+            return await RefuseUntilStartedAsync(http, endpoint).ConfigureAwait(false);
+        }
+
         if (!endpoint.Redemption && !await AuthorizeAsync(http, endpoint.Route, endpoint.Action?.Action).ConfigureAwait(false))
         {
             return false;
@@ -282,6 +291,15 @@ internal sealed class AdminPipeline(
         }
 
         return status;
+    }
+
+    // A request before the composition start-ups have finished, or after they have stopped, reads no state: the endpoint,
+    // a redemption included, answers as an unreadable state does (spec Edge Cases, FR-019; CONV-0010-023).
+    private async Task<bool> RefuseUntilStartedAsync(HttpContext http, OperatorGroupEndpoint endpoint)
+    {
+        log.StoreUnavailable(endpoint.Route, ErrorCodes.OperatorStateUnavailable);
+        var activity = endpoint.Redemption ? null : OperatorTelemetry.StartAuthorize(endpoint.Route);
+        return await DenyAsync(http, activity, endpoint.Route, StatusCodes.Status503ServiceUnavailable, ErrorCodes.OperatorStateUnavailable, OperatorDenials.Unavailable).ConfigureAwait(false);
     }
 
     private async Task<bool> DenyAsync(HttpContext http, Activity? activity, string route, int status, ErrorCode code, string reason)
