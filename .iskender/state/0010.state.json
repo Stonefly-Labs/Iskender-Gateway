@@ -1,8 +1,8 @@
 {
   "stateVersion": 1,
   "specId": "0010",
-  "currentStage": "converge",
-  "stageStatus": "in_progress",
+  "currentStage": "implement",
+  "stageStatus": "pending",
   "enteredAt": "2026-11-29T21:31:23Z",
   "runnerId": "Christophers-MacBook-Pro.local:christopherhouse:2026-11-29T21:31:09Z",
   "sourceHashes": {
@@ -59,7 +59,7 @@
   ],
   "lastConfirmedTask": "T079",
   "gitEvidence": {
-    "commit": "05413659cca4431439dcf7a29979d9621a185110",
+    "commit": "ce1001db6a89e7964570a0823dd83b425d8e01c6",
     "ref": "feature/0010-system-operator-bootstrap-security-baseline"
   },
   "budgets": {
@@ -137,6 +137,30 @@
             "timestamp": "2026-11-26T23:42:26Z"
           }
         ]
+      },
+      "0010/CONV-0010-010/converge+FindingSurvived+TransportModeTests.CertificateFailures+sc009-binds-no-listener": {
+        "meaningfulFailures": 1,
+        "attempts": [
+          {
+            "command": "T068(a): assert no listener binds for each certificate failure in TransportModeTests",
+            "expectedObservation": "converge pass 3 no longer reports CONV-0010-010",
+            "result": "failed: encrypted, unreadable, not-yet-valid and malformed-key cases still start no host",
+            "classification": "meaningful",
+            "timestamp": "2026-11-29T21:36:01Z"
+          }
+        ]
+      },
+      "0010/CONV-0010-018/converge+FindingSurvived+ControlPlaneTrafficListenerTests+readiness-test-mirror": {
+        "meaningfulFailures": 1,
+        "attempts": [
+          {
+            "command": "T077: read the data-plane and worker readiness now bodies from the shipped definitions",
+            "expectedObservation": "converge pass 3 no longer reports CONV-0010-018",
+            "result": "failed: the serving control plane case at line 91 still reads the test mirror",
+            "classification": "meaningful",
+            "timestamp": "2026-11-29T21:36:01Z"
+          }
+        ]
       }
     },
     "resetJustifications": []
@@ -144,5 +168,5 @@
   "partialFailureDiagnostics": null,
   "convergeLedgerRef": ".iskender/state/0010.converge.json",
   "approvalLedgerRef": ".iskender/state/approvals.json",
-  "updatedAt": "2026-11-29T21:31:23Z"
+  "updatedAt": "2026-11-29T21:36:01Z"
 }
