@@ -1,8 +1,8 @@
 {
   "ledgerVersion": 1,
   "specId": "0010",
-  "passNumber": 4,
-  "passComplete": true,
+  "passNumber": 5,
+  "passComplete": false,
   "findings": [
     {
       "id": "CONV-0010-001",
