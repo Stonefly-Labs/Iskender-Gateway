@@ -2,7 +2,7 @@
   "stateVersion": 1,
   "specId": "0010",
   "currentStage": "implement",
-  "stageStatus": "in_progress",
+  "stageStatus": "complete",
   "enteredAt": "2026-11-29T23:17:02Z",
   "runnerId": "Christophers-MacBook-Pro.local:christopherhouse:2026-11-29T23:16:55Z",
   "sourceHashes": {
@@ -51,6 +51,7 @@
     "src/Iskender.Infrastructure.PostgreSql/Identity",
     "src/Iskender.Management/Bootstrap",
     "src/Iskender.Management/Security",
+    "src/Iskender.Management/Security/AdminPipeline.cs",
     "tests/Iskender.Container.Tests/Iskender.Container.Tests.csproj",
     "tests/Iskender.Container.Tests/Listeners/ControlPlaneTrafficListenerTests.cs",
     "tests/Iskender.Container.Tests/LocalEnvironment/BootstrapScriptTests.cs",
@@ -60,11 +61,12 @@
     "tests/Iskender.Container.Tests/Security/anonymous-endpoints.json",
     "tests/Iskender.Container.Tests/Telemetry/CommandTelemetryTests.cs",
     "tests/Iskender.Container.Tests/Transport/TransportModeTests.cs",
-    "tests/Iskender.Identity.Tests"
+    "tests/Iskender.Identity.Tests",
+    "tests/Iskender.Identity.Tests/Gate/UnreadableStateTests.cs"
   ],
   "lastConfirmedTask": "T090",
   "gitEvidence": {
-    "commit": "83c3948bc77e3277b6e838c908178ddae0abf21f",
+    "commit": "8a6b34d6d226cbcea74f255dc1808baa5e45bc8e",
     "ref": "feature/0010-system-operator-bootstrap-security-baseline"
   },
   "budgets": {
@@ -185,5 +187,5 @@
   "partialFailureDiagnostics": null,
   "convergeLedgerRef": ".iskender/state/0010.converge.json",
   "approvalLedgerRef": ".iskender/state/approvals.json",
-  "updatedAt": "2026-11-29T23:36:08Z"
+  "updatedAt": "2026-11-29T23:49:09Z"
 }
