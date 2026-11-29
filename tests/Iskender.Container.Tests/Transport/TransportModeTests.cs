@@ -1,6 +1,7 @@
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Iskender.Container.Tests.Fixture;
@@ -46,7 +47,11 @@ public sealed class TransportModeTests : IDisposable
         {
             data.Add(plane, "missing-certificate", "tlsCertificateFile");
             data.Add(plane, "missing-key", "tlsKeyFile");
+            data.Add(plane, "unreadable-certificate", "tlsCertificateFile");
             data.Add(plane, "malformed-certificate", "tlsCertificateFile");
+            data.Add(plane, "malformed-key", "tlsKeyFile");
+            data.Add(plane, "encrypted-key", "tlsKeyFile");
+            data.Add(plane, "not-yet-valid", "tlsCertificateFile");
             data.Add(plane, "expired", "tlsCertificateFile");
             data.Add(plane, "mismatched", "tlsKeyFile");
         }
@@ -54,15 +59,24 @@ public sealed class TransportModeTests : IDisposable
         return data;
     }
 
-    // Each unusable pair exits 2 with event 7002 naming the code and, as its reason, the failing field, never the file's
-    // path or content, and binds no listener (FR-022a, US4.5, SC-009, Diagnostics rule 2; CONV-0010-003, CONV-0010-010).
+    // Each unusable pair SC-009 lists exits 2 with event 7002 naming the code and, as its reason, the failing field, never
+    // the file's path or content, and binds no listener (FR-022a, US4.5, SC-009, Diagnostics rule 2; CONV-0010-003,
+    // CONV-0010-010).
     [Theory]
     [MemberData(nameof(CertificateFailures))]
     public async Task AnUnusablePairExits2NamingTheFieldInEvent7002AndBindsNoListener(string plane, string failure, string field)
     {
-        var (certificate, key) = failure == "expired"
-            ? _certificates.Pair(DateTimeOffset.UtcNow.AddDays(-2), DateTimeOffset.UtcNow.AddDays(-1))
-            : _certificates.Pair();
+        if (failure == "unreadable-certificate" && (OperatingSystem.IsWindows() || Environment.UserName == "root"))
+        {
+            Assert.Skip("File modes do not stop this user from reading a file.");
+        }
+
+        var (certificate, key) = failure switch
+        {
+            "not-yet-valid" => _certificates.Pair(DateTimeOffset.UtcNow.AddDays(1), DateTimeOffset.UtcNow.AddDays(2)),
+            "expired" => _certificates.Pair(DateTimeOffset.UtcNow.AddDays(-2), DateTimeOffset.UtcNow.AddDays(-1)),
+            _ => _certificates.Pair(),
+        };
         switch (failure)
         {
             case "missing-certificate":
@@ -71,8 +85,23 @@ public sealed class TransportModeTests : IDisposable
             case "missing-key":
                 File.Delete(key);
                 break;
+            case "unreadable-certificate" when !OperatingSystem.IsWindows():
+                File.SetUnixFileMode(certificate, UnixFileMode.None);
+                break;
             case "malformed-certificate":
                 _certificates.Write(Path.GetFileName(certificate), TestCertificates.MalformedCertificate);
+                break;
+            case "malformed-key":
+                _certificates.Write(Path.GetFileName(key), "not a key\n");
+                break;
+            case "encrypted-key":
+                using (var encrypted = RSA.Create(2048))
+                {
+                    _certificates.Write(
+                        Path.GetFileName(key),
+                        encrypted.ExportEncryptedPkcs8PrivateKeyPem("passphrase", new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, 100_000)));
+                }
+
                 break;
             case "mismatched":
                 _certificates.Write(Path.GetFileName(key), File.ReadAllText(_certificates.Pair("other").Key));
