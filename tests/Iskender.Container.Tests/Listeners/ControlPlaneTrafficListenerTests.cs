@@ -84,11 +84,12 @@ public class ControlPlaneTrafficListenerTests
     }
 
     // The control plane as ISK-0009 composed it, with neither operator module and no traffic listener, gives the
-    // readiness body container contract version 2 records for the same state.
+    // readiness body container contract version 2 records for the same state. "Now" is the shipped definition, so a
+    // readiness change in it when serving fails here (US4.4; CONV-0010-018).
     [Fact]
     public async Task TheControlPlanesReadinessBodyIsTheBodyItGaveBeforeIsk0010ForTheSameState()
     {
-        var now = await ReadyBodyAsync(PlaneDefinitions.ControlPlane, []);
+        var now = await ReadyBodyAsync(also => Shipped(ControlPlaneDefinition.Create(), also), []);
         var before = await ReadyBodyAsync(Isk0009ControlPlane, []);
 
         Assert.Equal(before, now);
