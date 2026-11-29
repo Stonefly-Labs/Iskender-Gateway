@@ -42,7 +42,7 @@ if [ "$confirmed" != true ]; then
   esac
 fi
 
-isk_compose --profile migrate --profile probe down --volumes --remove-orphans --timeout 40 || isk_fail 1 "docker compose down failed"
+isk_compose --profile migrate --profile bootstrap --profile probe down --volumes --remove-orphans --timeout 40 || isk_fail 1 "docker compose down failed"
 
 secrets="$(isk_secrets_file)"
 if [ -e "$secrets" ]; then

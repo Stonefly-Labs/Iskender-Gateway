@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Iskender.Container.Tests.Fixture;
 
 namespace Iskender.Container.Tests.LocalEnvironment;
@@ -170,6 +171,25 @@ public sealed class ScriptContractTests(SharedCheckout copy) : IClassFixture<Sha
 
         Assert.Equal(64, result.ExitCode);
         Assert.DoesNotContain(result.Calls, call => call.Contains(" down", StringComparison.Ordinal));
+    }
+
+    // Compose leaves a container of a service whose profile is not enabled, so a reset that misses a one-shot profile
+    // leaves an interrupted run's container, and the project network with it (Test fixtures rule 4, Scripts (reset.sh),
+    // FR-035; CONV-0010-022).
+    [Fact]
+    public async Task AResetNamesEveryOneShotProfileInTheComposeFile()
+    {
+        var root = await ImageBuild.RepositoryRootAsync();
+        var profiles = Regex.Matches(await File.ReadAllTextAsync(Path.Combine(root, "local", "compose.yaml"), TestContext.Current.CancellationToken), @"^\s*profiles:\s*\[([^\]]*)\]", RegexOptions.Multiline)
+            .SelectMany(match => match.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .Distinct()
+            .ToList();
+
+        var result = await RunScriptAsync("reset.sh", ["--yes"], Docker.Stub);
+
+        Assert.Contains("bootstrap", profiles);
+        var down = Assert.Single(result.Calls, call => call.Contains(" down ", StringComparison.Ordinal));
+        Assert.All(profiles, profile => Assert.Contains($" --profile {profile} ", down, StringComparison.Ordinal));
     }
 
     [Fact]
