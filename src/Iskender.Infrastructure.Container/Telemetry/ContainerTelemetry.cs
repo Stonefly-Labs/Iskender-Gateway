@@ -1,4 +1,5 @@
 using Iskender.Infrastructure.Coordination;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -44,6 +45,19 @@ internal static class ContainerTelemetry
     /// </summary>
     public static IEnumerable<KeyValuePair<string, string?>> Variables(IReadOnlyDictionary<string, string?> environment) =>
         environment.Where(variable => variable.Key.StartsWith(VariablePrefix, StringComparison.Ordinal));
+
+    /// <summary>
+    /// The subscription a command's container gets, such as <c>bootstrap</c>'s or <c>migrate</c>'s: the configuration
+    /// holding only the <c>OTEL_*</c> entries of <paramref name="environment"/>, as the serving host's does, and
+    /// <see cref="AddIskenderContainerTelemetry"/> with the endpoint they name (Telemetry rules 1 and 2; ISK-0010
+    /// CONV-0010-024).
+    /// </summary>
+    public static void AddIskenderCommandTelemetry(IServiceCollection services, string serviceName, IReadOnlyDictionary<string, string?> environment)
+    {
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(Variables(environment)).Build());
+        environment.TryGetValue(EndpointVariable, out var otlpEndpoint);
+        AddIskenderContainerTelemetry(services, serviceName, otlpEndpoint);
+    }
 
     /// <summary>
     /// Subscribes to <c>Iskender.Coordination</c>, <c>Iskender.Persistence</c>, <c>Iskender.Work</c>, and <c>Iskender.Identity</c> with resource <c>service.name</c>

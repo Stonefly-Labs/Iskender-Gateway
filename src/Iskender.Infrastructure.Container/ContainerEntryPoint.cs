@@ -115,7 +115,11 @@ public static class ContainerEntryPoint
 
             try
             {
-                return await command(args[1..], new ContainerCommandContext(definition, loggers, time, run.StandardError, Resolve) { StandardOutput = run.StandardOutput }, stopToken).ConfigureAwait(false);
+                return await command(args[1..], new ContainerCommandContext(definition, loggers, time, run.StandardError, Resolve)
+                {
+                    StandardOutput = run.StandardOutput,
+                    Telemetry = services => ContainerTelemetry.AddIskenderCommandTelemetry(services, definition.ServiceName, environment),
+                }, stopToken).ConfigureAwait(false);
             }
             catch (Exception unexpected)
             {
