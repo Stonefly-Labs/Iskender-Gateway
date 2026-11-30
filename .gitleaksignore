@@ -1,3 +1,8 @@
 # False positives only. Verify each entry before adding it, and rotate anything real instead.
 # Prose in research.md ("secret scanning, ...") at its first commit.
 716dceae4c07bbfb796305eaeee14e15ee52e9a3:specs/0000-repo-bootstrap/research.md:generic-api-key:152
+# The tuple element names and types in the signature of TestCertificates.Chain, whose certificates are generated at run time.
+a25d9d0e461c5f2bac8352167be952189c506f39:tests/Iskender.Container.Tests/Fixture/TestCertificates.cs:generic-api-key:53
+# This file's own comment at two commits, which quoted that signature.
+b6e2b124654c2ec0f71f9a22df28fa95d65227da:.gitleaksignore:generic-api-key:4
+56df29f3c0e54236f4dde60b3bf17b81c5251b95:.gitleaksignore:generic-api-key:4
