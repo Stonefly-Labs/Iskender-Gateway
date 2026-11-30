@@ -1,0 +1,303 @@
+{
+  "ledgerVersion": 1,
+  "specId": "0010",
+  "passNumber": 5,
+  "passComplete": true,
+  "findings": [
+    {
+      "id": "CONV-0010-001",
+      "severity": "High",
+      "evidence": "FR-003, US2.5, operator-security Tokens rule 6: IssueAsync reads the installation (PostgreSqlOperatorTokens.cs:57) before the supersede UPDATE (line 68), which waits on a redemption's row lock; under Read Committed the read is stale, so a bootstrap token is issued on an initialized installation; ConcurrentRedemptionTests.cs:102-108 accepts it. Gap type contradicts. T059.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-002",
+      "severity": "High",
+      "evidence": "FR-020, SC-005, operator-security Anonymous endpoint inventory rule 2: AnonymousEndpointInventoryTests.cs:31-33 composes the test mirror Fixture/PlaneDefinitions, not the shipped Program.cs definitions (pinned by module names only); the worker is not composed and the negative case covers the data plane only. Gap type partial. T060.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-003",
+      "severity": "High",
+      "evidence": "FR-022a, US4.5, container section rule 3: the failing field is only in the exception's diagnostics (ContainerSettings.cs:175-180); Refused (ContainerEntryPoint.cs:376-380) writes 7002 with the code only, and Diagnostics rule 2 gives 7002 no field slot, so no output names the field. Contract mismatch needs a maintainer decision. Gap type partial. T061.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-004",
+      "severity": "High",
+      "evidence": "FR-018, operator-security Admin routes rules 3 and 6, R8: route-handler endpoints are gated by an endpoint filter (OperatorSecurityEndpointRouteBuilderExtensions.cs:95-96), which runs after body binding, so a later protected handler with a body parameter answers 415/400 instead of 403 operator.uninitialized; R8 rejected filters for this reason. Gap type contradicts. T062.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-005",
+      "severity": "Medium",
+      "evidence": "FR-022, container section tlsCertificateFile 'a PEM certificate chain': CreateFromPem keeps only the first certificate (ContainerSettings.cs:127,141) and no ServerCertificateChain is set (ContainerEntryPoint.cs:200-204), so intermediates are never sent. Gap type partial. T063.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-006",
+      "severity": "Low",
+      "evidence": "operator-security Tokens rule 1, R4, R5: hash verified under the text prefix's purpose (PostgreSqlOperatorRedemption.cs:129, PostgreSqlEnrollmentCodes.cs:50-51), so a re-prefixed genuine token is recorded wrong_secret rather than wrong_purpose. Gap type contradicts. T064.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-007",
+      "severity": "Low",
+      "evidence": "Spec Edge Cases, FR-005: expiry judged at the locking SELECT's statement start, before any lock wait (PostgreSqlOperatorRedemption.cs:26, PostgreSqlEnrollmentCodes.cs:21); consume is a later statement, so consumed_at can follow expires_at. Gap type partial. T065.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-008",
+      "severity": "Low",
+      "evidence": "container Bootstrap command rule 5: BootstrapCommand.cs:92-100 maps only hosting.configuration_rejected to 2, so a config.* failure from settings resolution (PostgreSqlSettings.cs:99-106) exits 1. Gap type partial. T066.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-009",
+      "severity": "Low",
+      "evidence": "container Bootstrap command rule 6, Diagnostics rule 9: a cancelled bootstrap run re-throws (BootstrapCommand.cs:96) and the entry point returns 1 (ContainerEntryPoint.cs:120-125) without event 7008. Gap type partial. T067.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-010",
+      "severity": "Low",
+      "evidence": "SC-009, T068(a), FR-022a: TransportModeTests.cs:42-55 CertificateFailures covers missing certificate, missing key, malformed certificate, expired and mismatched only; encrypted key, unreadable certificate, not-yet-valid and malformed key never start a host to assert no listener binds (only TrafficTransportSettingsTests.cs:122-133, which starts none, or TlsListenerTests.cs:57 by exit code). Survived T068. Gap type partial. T080.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-011",
+      "severity": "Low",
+      "evidence": "hosting Embedding rule 3, FR-017, AV-3: the resolver is taken from the root provider captured by the singleton AdminPipeline (AdminPipeline.cs:225, OperatorSecurityServiceCollectionExtensions.cs:50-58), so a scoped resolver fails or is captive. Gap type partial. T069.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-012",
+      "severity": "Low",
+      "evidence": "FR-012, TR-15 'per process': one limiter per service container (OperatorSecurityServiceCollectionExtensions.cs:40-46), and T047 asserts two hosts in one process each have their own; needs maintainer reconciliation. Gap type contradicts. T070.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-013",
+      "severity": "Low",
+      "evidence": "FR-012, spec Edge Cases: the unannounced oversized body test (RequestBoundsTests.cs:89) adds a pad property, so the shape check rejects it without the 4 KiB read bound. Gap type partial. T071.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-014",
+      "severity": "Low",
+      "evidence": "FR-041, local environment Documents rules 2 and 3, Exit codes: docs/04 Local development omits trafficTransport none/upstream and the bootstrap exit-code cases; compose and overlay comments omit the bootstrap job. Gap type partial. T072.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-015",
+      "severity": "Low",
+      "evidence": "FR-035: ScriptContractTests.cs:270-305 does not assert bootstrap.sh runs --rm --no-deps, and bootstrap.sh recover is never run against the topology. Gap type partial. T073.",
+      "status": "remediated",
+      "firstSeenPass": 1,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-016",
+      "severity": "Low",
+      "evidence": "Spec Edge Cases (certificate expiring while running), FR-041: the docs/04 runbook TLS paragraph (line 193) says only that rotation is a restart and an expired pair exits 2; it never says an expiring certificate keeps being served until restart or to rotate before expiry. Gap type partial. T079.",
+      "status": "remediated",
+      "firstSeenPass": 2,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-017",
+      "severity": "Low",
+      "evidence": "operator-security Diagnostics rule 2 and Known limits vs the T070 decision: contracts/operator-security.md:241 ('9006 ... once per minute per process'), :276 ('attempt limit of each process'), and OperatorLog.cs:12-13 still say per process, but OperatorLog and the limiter are one per service container. Gap type contradicts. T076.",
+      "status": "remediated",
+      "firstSeenPass": 2,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-018",
+      "severity": "Low",
+      "evidence": "US4.4: ControlPlaneTrafficListenerTests.cs:91 still reads the serving control plane's now body from the test mirror Fixture/PlaneDefinitions, so a readiness change in the serving ControlPlaneDefinition fails no test; T077 moved only the data plane and worker. Survived T077. Gap type partial. T081.",
+      "status": "remediated",
+      "firstSeenPass": 2,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-019",
+      "severity": "Medium",
+      "evidence": "FR-012, hosting Coexistence rule 1, Constitution VII: OperatorSecurityServiceCollectionExtensions.cs:40 registers AddSingleton<RateLimiter> on the embedding host's collection and :54 resolves the last RateLimiter registration, so a host's own RateLimiter silently replaces the redemption limit (or is replaced). Gap type contradicts. T075.",
+      "status": "remediated",
+      "firstSeenPass": 2,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-020",
+      "severity": "Low",
+      "evidence": "SC-003, US2.4, FR-010: BootstrapRedemptionTests.cs:75-118 compares whole failure bodies only for expired, superseded, wrong_secret, unknown, malformed; consumed, wrong_purpose, not_initialized (RecoveryTests.cs:99-100,118) and already_initialized (store-level only, RedemptionStoreTests.cs:91) are not body-compared. Gap type partial. T078.",
+      "status": "remediated",
+      "firstSeenPass": 2,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-021",
+      "severity": "Medium",
+      "evidence": "FR-018, operator-security Admin routes rules 5 and 6: AdminPipeline.cs:57 runs the uninitialized gate only for endpoints with an operator action, so any AllowAnonymousOperatorEndpoint endpoint (OperatorEndpointConventions.cs:34) an embedder or later spec adds answers on an uninitialized installation; FR-018 exempts only the bootstrap and recovery redemptions. Gap type contradicts. T074.",
+      "status": "remediated",
+      "firstSeenPass": 2,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-022",
+      "severity": "Low",
+      "evidence": "local environment Test fixtures rule 4, Scripts reset.sh, FR-035: local/scripts/reset.sh:45 runs down with --profile migrate --profile probe only; with Docker Compose v5.5.0 a left-behind container of the bootstrap profile, and the project network, survive down --volumes --remove-orphans. Gap type partial. T082.",
+      "status": "remediated",
+      "firstSeenPass": 3,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-023",
+      "severity": "Medium",
+      "evidence": "spec Edge Cases (request during start answers 503), T022: ContainerEntryPoint.cs:307 ServicesStartConcurrently binds the traffic listener while start-ups run; AdminPipeline.cs:271-285 never checks the composition phase, so with a reachable store a request during start is served and a redemption can commit before a later exit 4; UnreadableStateTests.cs has no start-up case. Conflicts with container contract Listeners rule 6; maintainer decision needed. Gap type contradicts. T083.",
+      "status": "remediated",
+      "firstSeenPass": 4,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-024",
+      "severity": "Medium",
+      "evidence": "FR-037, FR-038, container Telemetry rule 1: tokens are issued only by the bootstrap command (BootstrapCommand.cs:89 RecordIssued), whose services ContainerCommand.cs:71-72 build without AddIskenderContainerTelemetry (only ContainerEntryPoint.cs:318, serving), so tokens.issued and tokens.superseded reach no exporter. Maintainer decision needed. Gap type partial. T084.",
+      "status": "remediated",
+      "firstSeenPass": 4,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-025",
+      "severity": "Low",
+      "evidence": "FR-041, research R18, persistence Migrations: docs/04-technology-stack-and-deployment.md:238 still says rolling back below ISK-0009 is --steps 2 reversing work and directory; with this release that reverses identity and audit. Gap type contradicts. T085.",
+      "status": "remediated",
+      "firstSeenPass": 4,
+      "severityHistory": [],
+      "acceptance": null
+    },
+    {
+      "id": "CONV-0010-026",
+      "severity": "Medium",
+      "evidence": "FR-019, spec Edge Cases: AdminPipeline.cs:61-64 answers 503 during start before the attempt limit and body/token checks (RedeemAsync :93-108), so an over-limit or malformed redemption during start answers 503 instead of keeping its 429 or uniform 403. Gap type contradicts. T086.",
+      "status": "accepted",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": {
+        "owner": "christopherhouse",
+        "rationale": "Maintainer waived converge pass 6 after T086-T090 were implemented and chose to go straight to roadmap-review (2026-11-29: \"2: straight to review\"). Fixed in code and docs but not re-verified by a converge pass; for the two Medium findings this is an owner override of ledger rule C3, not a Low-only acceptance.",
+        "evidence": "T086 ad22a5c, T087 4b0d35f, T088 87310ba, T089 5d28aa1, T090 83c3948; full gate 6,376 of 6,376 passed; stage commit bfa312c",
+        "timestamp": "2026-11-30T00:32:29Z"
+      }
+    },
+    {
+      "id": "CONV-0010-027",
+      "severity": "Medium",
+      "evidence": "Spec Edge Cases, FR-041, container Listeners rule 6, operator-security Admin routes rule 5 and Redemption rule 8: T083's start-up refusal (commit 1d752c0) changed no contract or doc; container.md:154 and docs/04:92 say the listener serves the same way whether or not ready, the pipeline table has no start-up step, Redemption rule 8 says to re-issue after 503, hosting.md:295 and docs/04:189,199 omit it. Gap type partial. T087.",
+      "status": "accepted",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": {
+        "owner": "christopherhouse",
+        "rationale": "Maintainer waived converge pass 6 after T086-T090 were implemented and chose to go straight to roadmap-review (2026-11-29: \"2: straight to review\"). Fixed in code and docs but not re-verified by a converge pass; for the two Medium findings this is an owner override of ledger rule C3, not a Low-only acceptance.",
+        "evidence": "T086 ad22a5c, T087 4b0d35f, T088 87310ba, T089 5d28aa1, T090 83c3948; full gate 6,376 of 6,376 passed; stage commit bfa312c",
+        "timestamp": "2026-11-30T00:32:29Z"
+      }
+    },
+    {
+      "id": "CONV-0010-028",
+      "severity": "Low",
+      "evidence": "FR-020, research R19, Anonymous endpoint inventory rule 2: AnonymousEndpointImageTests.cs:34-37 waits only for /health/live before expecting 403 from the redemptions; since T083 a redemption before Started answers 503, so the test is timing-dependent. Gap type partial. T088.",
+      "status": "accepted",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": {
+        "owner": "christopherhouse",
+        "rationale": "Maintainer waived converge pass 6 after T086-T090 were implemented and chose to go straight to roadmap-review (2026-11-29: \"2: straight to review\"). Fixed in code and docs but not re-verified by a converge pass; for the two Medium findings this is an owner override of ledger rule C3, not a Low-only acceptance.",
+        "evidence": "T086 ad22a5c, T087 4b0d35f, T088 87310ba, T089 5d28aa1, T090 83c3948; full gate 6,376 of 6,376 passed; stage commit bfa312c",
+        "timestamp": "2026-11-30T00:32:29Z"
+      }
+    },
+    {
+      "id": "CONV-0010-029",
+      "severity": "Low",
+      "evidence": "FR-037, FR-041, container Telemetry rules 1-2: docs/04:199 does not say token-issue metrics come only from the one-shot bootstrap job, which needs its own OTEL_* variables. Gap type partial. T089.",
+      "status": "accepted",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": {
+        "owner": "christopherhouse",
+        "rationale": "Maintainer waived converge pass 6 after T086-T090 were implemented and chose to go straight to roadmap-review (2026-11-29: \"2: straight to review\"). Fixed in code and docs but not re-verified by a converge pass; for the two Medium findings this is an owner override of ledger rule C3, not a Low-only acceptance.",
+        "evidence": "T086 ad22a5c, T087 4b0d35f, T088 87310ba, T089 5d28aa1, T090 83c3948; full gate 6,376 of 6,376 passed; stage commit bfa312c",
+        "timestamp": "2026-11-30T00:32:29Z"
+      }
+    },
+    {
+      "id": "CONV-0010-030",
+      "severity": "Low",
+      "evidence": "Operator-security Admin routes rule 6: missing full stop at contracts/operator-security.md:121. Gap type partial. T090.",
+      "status": "accepted",
+      "firstSeenPass": 5,
+      "severityHistory": [],
+      "acceptance": {
+        "owner": "christopherhouse",
+        "rationale": "Maintainer waived converge pass 6 after T086-T090 were implemented and chose to go straight to roadmap-review (2026-11-29: \"2: straight to review\"). Fixed in code and docs but not re-verified by a converge pass; for the two Medium findings this is an owner override of ledger rule C3, not a Low-only acceptance.",
+        "evidence": "T086 ad22a5c, T087 4b0d35f, T088 87310ba, T089 5d28aa1, T090 83c3948; full gate 6,376 of 6,376 passed; stage commit bfa312c",
+        "timestamp": "2026-11-30T00:32:29Z"
+      }
+    }
+  ]
+}
