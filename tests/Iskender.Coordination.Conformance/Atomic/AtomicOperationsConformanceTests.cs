@@ -117,15 +117,19 @@ public abstract class AtomicOperationsConformanceTests
     {
         Coordinator.Require();
         var atomic = Coordinator.CreateClient(0).Atomic;
-        var shortExpiry = TimeSpan.FromMilliseconds(600);
+        // The short expiry leaves the later operations a wide margin on a wall-clock coordinator, whose statements take
+        // real time after the first wait; the second wait then passes the rest of that same expiry. A 600 ms expiry
+        // left about 300 ms, which a PostgreSQL atomic write with its scope-directory statement could overrun on CI.
+        var shortExpiry = TimeSpan.FromSeconds(2);
+        var firstWait = TimeSpan.FromMilliseconds(300);
         await atomic.AddAsync(Scope, Name, 1, shortExpiry, Token);
 
-        await Coordinator.PassTimeAsync(TimeSpan.FromMilliseconds(300));
+        await Coordinator.PassTimeAsync(firstWait);
         await atomic.AddAsync(Scope, Name, 1, Expiry, Token);
         await atomic.ReserveAsync(Scope, Name, 1, 100, Expiry, Token);
         Assert.Equal(3, (await atomic.ReadAsync(Scope, Name, Token))!.Value);
 
-        await Coordinator.PassTimeAsync(TimeSpan.FromMilliseconds(300) + Slack);
+        await Coordinator.PassTimeAsync(shortExpiry - firstWait + Slack);
         Assert.Null(await atomic.ReadAsync(Scope, Name, Token));
     }
 
