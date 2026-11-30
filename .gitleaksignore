@@ -1,3 +1,5 @@
 # False positives only. Verify each entry before adding it, and rotate anything real instead.
 # Prose in research.md ("secret scanning, ...") at its first commit.
 716dceae4c07bbfb796305eaeee14e15ee52e9a3:specs/0000-repo-bootstrap/research.md:generic-api-key:152
+# A tuple type list in TestCertificates.Chain's signature ("string Key, X509Certificate2 Root"); the certificates are generated at run time.
+a25d9d0e461c5f2bac8352167be952189c506f39:tests/Iskender.Container.Tests/Fixture/TestCertificates.cs:generic-api-key:53
